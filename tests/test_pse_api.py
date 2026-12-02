@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import numpy as np
 import pandas as pd
@@ -40,7 +40,7 @@ class Session:
 
 def fetch(rows, tmp_path, start=date(2025, 6, 1), end=date(2025, 6, 1)):
     session = Session(rows)
-    client = pse.Client(session=session, cache_dir=tmp_path, now=lambda: datetime(2025, 7, 1, tzinfo=timezone.utc),
+    client = pse.Client(session=session, cache_dir=tmp_path, now=lambda: datetime(2025, 7, 1, tzinfo=UTC),
                         sleep=lambda s: None, min_interval=0, retries=1)
     return pse_api.fetch_range(start, end, tmp_path, client=client), session
 

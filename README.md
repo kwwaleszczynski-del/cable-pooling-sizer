@@ -12,9 +12,12 @@ open data:
   Senvion MM92 power curve for wind),
 - two years of **RCE prices** from the public PSE API (October 2024 - September 2026),
 - a **linear program** (HiGHS) for every size combination that decides hour by hour what to export, what to
-  store and what to curtail, with perfect foresight, so the result is an upper bound,
-- **NPV, LCOE and curtailment** for 856 PV x wind x battery combinations per site and three connection sizes,
-  shown as heatmaps, an oversizing frontier and an [interactive dashboard](https://kwwaleszczynski-del.github.io/cable-pooling-sizer/).
+  store and what to curtail, with perfect foresight, so the result is an upper bound; the battery is also run
+  by operators who decide one day at a time or without any forecast,
+- **NPV, LCOE and curtailment** for 1,206 PV x wind x battery combinations per site and three connection sizes,
+  repeated with long-term and shifted yields and with each price year on its own, and reported as the set of
+  near-optimal designs rather than a single best size, with heatmaps, an oversizing frontier and an
+  [interactive dashboard](https://kwwaleszczynski-del.github.io/cable-pooling-sizer/).
 
 > **All costs and financial parameters are illustrative assumptions taken from public sources (see
 > [Assumptions](#assumptions)). The numbers show how the trade-offs behave; they are not investment advice and
@@ -48,33 +51,35 @@ generation-weighted RCE divided by the average RCE, over the price window.
 
 ### How far to oversize
 
-Best configuration per site (highest NPV), without a battery and with the best battery option:
+Best design per site in the base case (highest NPV), without a battery and with the best battery option. The
+next section shows how firm these points are; read them as one member of a set of near-equivalent designs.
 
 | Site | Battery | PV | Wind | Installed / connection | Curtailed (grid-limited / price-driven) | Connection utilisation | NPV | LCOE [PLN/MWh] | Capture price [PLN/MWh] |
 |---|---|---|---|---|---|---|---|---|---|
 | North | none | 12.5 MWp | 31.25 MW | 1.75 x | 10.1 % (4.3 / 5.8) | 48 % | 168 m PLN | 309 | 447 |
 | North | 25 MW / 50 MWh | 25 MWp | 31.25 MW | 2.25 x | 8.4 % (4.2 / 4.3) | 54 % | 194 m PLN | 352 | 495 |
 | Central | none | 37.5 MWp | 25 MW | 2.50 x | 12.6 % (4.0 / 8.6) | 39 % | 8 m PLN | 397 | 405 |
-| Central | 25 MW / 100 MWh | 62.5 MWp | 18.75 MW | 3.25 x | 8.6 % (6.1 / 2.5) | 44 % | 52 m PLN | 465 | 512 |
+| Central | 25 MW / 100 MWh | 56.25 MWp | 18.75 MW | 3.00 x | 7.3 % (4.7 / 2.5) | 42 % | 52 m PLN | 472 | 521 |
 | South-east | none | 43.75 MWp | 0 MW | 1.75 x | 17.7 % (3.8 / 13.9) | 19 % | 16 m PLN | 315 | 349 |
 | South-east | 25 MW / 100 MWh | 62.5 MWp | 12.5 MW | 3.00 x | 8.0 % (5.6 / 2.4) | 39 % | 65 m PLN | 460 | 526 |
 
 "Installed / connection" is (PV MWp + wind MW) / G. Utilisation: exported MWh / (G x 8,760 h). The capture
 price with a battery includes the energy it shifts to expensive hours.
 
-- **Oversizing pays at every site.** Without a battery the best plant has 1.75-2.5 times the connection
-  capacity installed, with a battery 2.25-3.25 times. The optimum is flat near the top (see the frontier below),
-  so the range of good designs is wide.
-- **Accepting 8-18 % curtailment is optimal.** The last MW added is worth building as long as the extra energy it
-  sells covers its cost, even when a growing share of its output is cut.
+- **Oversizing pays at every site, in every data scenario.** The best designs have 1.25-2.5 times the connection
+  capacity installed without a battery and 2-3.5 times with one (base case: 1.75-2.5 and 2.25-3); the designs
+  within 10 m PLN of the best span 1.25-3 and 1.5-3.75 times.
+- **Curtailment follows from the sizing, it is not a target.** The best designs of all data scenarios curtail
+  8-19 % of their energy without a battery and 7-11 % with one; near-optimal designs range from 4 to 28 %. The
+  last MW added is worth building as long as the extra energy it sells covers its cost, even when a growing share
+  of its output is cut.
 - **Negative prices, not the connection, cause most of the curtailment of PV-heavy plants.** Without a battery,
   8.6 of the 12.6 curtailed percentage points in Central and 13.9 of 17.7 in the South-east come from hours with
   negative prices. A PV-only plant smaller than its connection still curtails 15-16 % of its energy.
-- **Wind makes the North; PV dominates elsewhere.** At 38.5 % capacity factor wind carries the northern project;
-  with a 25 % capacity factor in the South-east, wind does not pay without a battery and the best plant is
-  PV only.
-
-![NPV heatmap](docs/img/npv_heatmap.png)
+- **Wind makes the North; elsewhere the mix is open.** Every best design in the North has 31.25-37.5 MW of wind,
+  with or without a battery and in every data scenario. In Central and the South-east the wind share is not
+  determined by the data: the best plant without a battery is PV only in some data scenarios and 37.5 MWp + 25 MW
+  in others, at almost the same NPV (next section).
 
 ![curtailment heatmap](docs/img/curtailment_heatmap.png)
 
@@ -83,22 +88,133 @@ curtailment of that best plant:
 
 ![frontier](docs/img/frontier.png)
 
+### How firm is the best size?
+
+Two years of prices and weather are a short sample for a 25-year decision, and near the top the NPV surface is
+flat. Two designs without a battery in the North differ by 2 k PLN of NPV out of 168 m PLN. So the study reports
+the **near-optimal set**: every design within 10 m PLN of the best of its battery class at 25 MW (0.4 m PLN per
+MW of connection; 2.7-3.6 % of the CAPEX of the best plants, 8 % for the small PV-only plant in the South-east).
+It also repeats the whole search for eight **data scenarios**: long-term yields, PV and wind yields +-5 %,
+wind -15 %, and each price year valued on its own (see [Method](#near-optimal-sets-and-data-scenarios)).
+
+| Site | Battery | Best design (base) | NPV | Designs within 10 m PLN | PV | Wind | Installed / connection | Curtailed |
+|---|---|---|---|---|---|---|---|---|
+| North | none | 12.5 MWp + 31.25 MW (1.75 x) | 168 m PLN | 12 | 0-37.5 MWp | 31.25-37.5 MW | 1.25-2.75 x | 7.7-18.4 % |
+| North | with | 25 MWp + 31.25 MW, 1 G x 2 h (2.25 x) | 194 m PLN | 30 | 6.25-50 MWp | 31.25-37.5 MW | 1.50-3.25 x | 5.3-14.4 % |
+| Central | none | 37.5 MWp + 25 MW (2.50 x) | 8 m PLN | 42 | 0-56.25 MWp | 0-31.25 MW | 1.25-3.00 x | 6.7-24.2 % |
+| Central | with | 56.25 MWp + 18.75 MW, 1 G x 4 h (3.00 x) | 52 m PLN | 33 | 37.5-81.25 MWp | 6.25-31.25 MW | 2.00-3.75 x | 3.9-14.8 % |
+| South-east | none | 43.75 MWp + 0 MW (1.75 x) | 16 m PLN | 25 | 25-62.5 MWp | 0-25 MW | 1.25-2.75 x | 9.4-28.0 % |
+| South-east | with | 62.5 MWp + 12.5 MW, 1 G x 4 h (3.00 x) | 65 m PLN | 39 | 43.75-81.25 MWp | 0-25 MW | 2.25-3.75 x | 4.3-16.4 % |
+
+Best design in each data scenario: PV MWp + wind MW (installed / connection, curtailed), **NPV in m PLN**.
+Without a battery:
+
+| Data scenario | North | Central | South-east |
+|---|---|---|---|
+| base | 12.5 + 31.25 (1.75 x, 10 %), **168** | 37.5 + 25 (2.50 x, 13 %), **8** | 43.75 + 0 (1.75 x, 18 %), **16** |
+| long-term yield | 0 + 31.25 (1.25 x, 8 %), **175** | 31.25 + 25 (2.25 x, 11 %), **15** | 37.5 + 25 (2.50 x, 12 %), **18** |
+| PV -5 % | 0 + 31.25 (1.25 x, 8 %), **167** | 31.25 + 25 (2.25 x, 11 %), **2** | 43.75 + 0 (1.75 x, 17 %), **9** |
+| PV +5 % | 18.75 + 31.25 (2.00 x, 11 %), **170** | 37.5 + 18.75 (2.25 x, 13 %), **13** | 43.75 + 0 (1.75 x, 19 %), **23** |
+| wind -5 % | 12.5 + 31.25 (1.75 x, 9 %), **150** | 43.75 + 0 (1.75 x, 18 %), **3** | 43.75 + 0 (1.75 x, 18 %), **16** |
+| wind +5 % | 6.25 + 31.25 (1.50 x, 11 %), **185** | 37.5 + 25 (2.50 x, 13 %), **21** | 37.5 + 25 (2.50 x, 12 %), **23** |
+| wind -15 % | 6.25 + 37.5 (1.75 x, 10 %), **110** | 43.75 + 0 (1.75 x, 18 %), **3** | 43.75 + 0 (1.75 x, 18 %), **16** |
+| price year 1 | 0 + 31.25 (1.25 x, 8 %), **128** | 37.5 + 0 (1.50 x, 17 %), **-7** | 43.75 + 0 (1.75 x, 19 %), **6** |
+| price year 2 | 6.25 + 37.5 (1.75 x, 14 %), **212** | 37.5 + 25 (2.50 x, 12 %), **29** | 37.5 + 25 (2.50 x, 12 %), **36** |
+
+With the best battery option:
+
+| Data scenario | North | Central | South-east |
+|---|---|---|---|
+| base | 25 + 31.25, 1 G x 2 h (2.25 x, 8 %), **194** | 56.25 + 18.75, 1 G x 4 h (3.00 x, 7 %), **52** | 62.5 + 12.5, 1 G x 4 h (3.00 x, 8 %), **65** |
+| long-term yield | 18.75 + 31.25, 1 G x 2 h (2.00 x, 8 %), **199** | 56.25 + 25, 1 G x 4 h (3.25 x, 8 %), **55** | 62.5 + 18.75, 1 G x 4 h (3.25 x, 8 %), **63** |
+| PV -5 % | 18.75 + 31.25, 1 G x 2 h (2.00 x, 7 %), **190** | 56.25 + 18.75, 1 G x 4 h (3.00 x, 7 %), **43** | 62.5 + 12.5, 1 G x 4 h (3.00 x, 7 %), **54** |
+| PV +5 % | 25 + 31.25, 1 G x 2 h (2.25 x, 9 %), **197** | 56.25 + 18.75, 1 G x 4 h (3.00 x, 8 %), **61** | 62.5 + 12.5, 1 G x 4 h (3.00 x, 9 %), **74** |
+| wind -5 % | 25 + 31.25, 1 G x 2 h (2.25 x, 7 %), **176** | 62.5 + 12.5, 1 G x 4 h (3.00 x, 8 %), **45** | 68.75 + 0, 1 G x 4 h (2.75 x, 11 %), **61** |
+| wind +5 % | 18.75 + 31.25, 1 G x 2 h (2.00 x, 9 %), **210** | 56.25 + 25, 1 G x 4 h (3.25 x, 8 %), **62** | 62.5 + 18.75, 1 G x 4 h (3.25 x, 8 %), **72** |
+| wind -15 % | 43.75 + 31.25, 1 G x 4 h (3.00 x, 7 %), **137** | 68.75 + 0, 1 G x 4 h (2.75 x, 11 %), **41** | 68.75 + 0, 1 G x 4 h (2.75 x, 11 %), **61** |
+| price year 1 | 18.75 + 31.25, 1 G x 2 h (2.00 x, 8 %), **144** | 56.25 + 12.5, 1 G x 4 h (2.75 x, 7 %), **21** | 68.75 + 0, 1 G x 4 h (2.75 x, 11 %), **36** |
+| price year 2 | 37.5 + 31.25, 1 G x 4 h (2.75 x, 8 %), **251** | 62.5 + 25, 1 G x 4 h (3.50 x, 9 %), **86** | 62.5 + 18.75, 1 G x 4 h (3.25 x, 8 %), **99** |
+
+No best design lies on the edge of the search grid. Price year 1 is October 2024 - September 2025, price year 2
+the twelve months after it.
+
+- **The North is well determined.** Its best designs always have 31.25-37.5 MW of wind; only the PV share moves
+  (0-18.75 MWp without a battery, 18.75-43.75 MWp with one). Six designs of each battery class stay within
+  10 m PLN of the best in every data scenario.
+- **Central and the South-east are not.** Without a battery 42 and 25 designs lie within 10 m PLN of the best,
+  from PV-only plants to PV + wind mixes, and a 5 % change in one yield or the choice of price year switches the
+  best design between PV only and 37.5 MWp + 25 MW. The base-case best design is one point on a flat surface;
+  in Central no design stays within 10 m PLN of the best in every data scenario. With a battery the PV size is
+  firmer (56.25-68.75 MWp in Central, 62.5-68.75 MWp in the South-east, always with 1 G x 4 h), the wind share
+  still is not (0-25 MW).
+- **The price year moves the NPV more than a 5 % change in either yield.** On the first year's prices alone the
+  best NPV is 128 / -7 / 6 m PLN (North / Central / South-east) without a battery and 144 / 21 / 36 m PLN with
+  one; on the second year's 212 / 29 / 36 and 251 / 86 / 99 m PLN.
+- **The North rests on its wind resource.** With 15 % less wind (a capacity factor of about 33 % instead of
+  38.5 %) its best NPV falls from 168 to 110 m PLN without a battery and from 194 to 137 m PLN with one.
+
+The most robust design is the one whose largest shortfall against the best design of any data scenario is
+smallest (minimax regret):
+
+| Site | Battery | Most robust design | Largest shortfall (scenario) | NPV across scenarios |
+|---|---|---|---|---|
+| North | none | 18.75 MWp + 31.25 MW (2.00 x) | 4.2 m PLN (wind -15 %) | 106 to 210 m PLN |
+| North | with | 31.25 MWp + 31.25 MW, 1 G x 2 h (2.50 x) | 7.5 m PLN (price year 2) | 136 to 244 m PLN |
+| Central | none | 43.75 MWp + 6.25 MW (2.00 x) | 12.8 m PLN (wind +5 %) | -9 to 18 m PLN |
+| Central | with | 62.5 MWp + 12.5 MW, 1 G x 4 h (3.00 x) | 10.2 m PLN (wind -15 %) | 21 to 82 m PLN |
+| South-east | none | 50 MWp + 0 MW (2.00 x) | 10.0 m PLN (price year 2) | 4 to 26 m PLN |
+| South-east | with | 68.75 MWp + 6.25 MW, 1 G x 4 h (3.00 x) | 7.1 m PLN (wind -15 %) | 35 to 93 m PLN |
+
+![NPV heatmap](docs/img/npv_heatmap.png)
+
 ### Does the battery pay?
 
-**At the assumed costs and with the 2024-2026 price spreads repeated for 25 years, yes**, and it is the least
-robust result of the study.
+**At the assumed costs, with perfect foresight and the 2024-2026 price spreads repeated for 25 years, yes. With
+a simple operator, not necessarily.** It is the least robust result of the study.
 
-- The best battery is **1 MW and 4 MWh per MW of connection** in Central and the South-east; in the wind-heavy
-  North 1 MW and 2 MWh is marginally better (by 1.6 m PLN). Larger options (1 G x 6 h, 1.5 G x 4 h) are worse at
-  all three sites, so the optimum lies inside the search grid.
+- The best battery is **1 MW and 4 MWh per MW of connection** in Central and the South-east, in every data
+  scenario. In the wind-heavy North 1 MW and 2 MWh is marginally better in the base case (by 1.6 m PLN); 4 h wins
+  with 15 % less wind and on the second price year. The larger options (1 G x 6 h, 1.5 G x 4 h, 2 G x 4 h) are
+  worse at all three sites, so the optimum lies inside the search grid.
 - Added to the best plant without a battery (PV and wind sizes unchanged), the best battery raises NPV by 24 m PLN
   (North, 25 MW / 50 MWh, 42.5 m PLN CAPEX), 38 m PLN (Central) and 29 m PLN (South-east; 25 MW / 100 MWh,
-  77.5 m PLN CAPEX), at 260-335 full cycles per year. Re-sizing PV and wind around it adds more: 26-48 m PLN over
-  the best plant without a battery.
-- The battery turns cheap midday PV into evening sales and cuts price-driven curtailment by a third (North) to
-  four fifths (South-east); it also makes wind attractive in the South-east.
+  77.5 m PLN CAPEX), at 234-302 full cycles per year of the nominal capacity (260-335 of the usable 90 %).
+  Re-sizing PV and wind around it adds more: 26-48 m PLN over the best plant without a battery.
+
+NPV gain of the best battery option added to the best plant without a battery of the same case (PV and wind
+unchanged), m PLN, with the battery chosen; in brackets the gain when PV and wind are re-sized around the
+battery. The operator rows use the base-case plants:
+
+| Case | North | Central | South-east |
+|---|---|---|---|
+| perfect foresight over the whole window (base) | **24**, 1 G x 2 h (re-sized 26) | **38**, 1 G x 4 h (re-sized 44) | **29**, 1 G x 4 h (re-sized 48) |
+| decided daily at noon, 36 h ahead | **23**, 1 G x 2 h | **37**, 1 G x 4 h | **27**, 1 G x 4 h |
+| decided daily at midnight, 24 h ahead | **13**, 0.5 G x 2 h | **22**, 1 G x 2 h | **8**, 0.5 G x 4 h |
+| no forecast (store curtailment, release into free capacity) | **-8**, 0.25 G x 2 h | **-9**, 0.25 G x 2 h | **-10**, 0.25 G x 2 h |
+| long-term yield | **13**, 0.5 G x 2 h (re-sized 24) | **34**, 1 G x 4 h (re-sized 40) | **37**, 1 G x 4 h (re-sized 46) |
+| PV -5 % | **12**, 0.5 G x 2 h (re-sized 23) | **33**, 1 G x 4 h (re-sized 41) | **27**, 1 G x 4 h (re-sized 45) |
+| PV +5 % | **26**, 1 G x 2 h (re-sized 27) | **39**, 1 G x 4 h (re-sized 48) | **31**, 1 G x 4 h (re-sized 51) |
+| wind -5 % | **23**, 1 G x 2 h (re-sized 26) | **28**, 1 G x 4 h (re-sized 42) | **29**, 1 G x 4 h (re-sized 45) |
+| wind +5 % | **20**, 1 G x 2 h (re-sized 25) | **38**, 1 G x 4 h (re-sized 41) | **38**, 1 G x 4 h (re-sized 49) |
+| wind -15 % | **19**, 1 G x 2 h (re-sized 27) | **28**, 1 G x 4 h (re-sized 38) | **29**, 1 G x 4 h (re-sized 45) |
+| price year 1 | **10**, 0.5 G x 2 h (re-sized 16) | **17**, 1 G x 2 h (re-sized 29) | **21**, 1 G x 2 h (re-sized 29) |
+| price year 2 | **25**, 1 G x 2 h (re-sized 39) | **48**, 1 G x 4 h (re-sized 57) | **49**, 1 G x 4 h (re-sized 63) |
+| battery CAPEX +30 % | **9**, 0.5 G x 2 h (re-sized 9) | **16**, 1 G x 2 h (re-sized 18) | **7**, 1 G x 2 h (re-sized 19) |
+
+- **How the battery is run matters as much as the data.** Deciding once a day at noon for the next 36 hours,
+  as after the day-ahead auction, keeps 92-99 % of the perfect-foresight gain. Deciding at midnight for that day
+  only, with the battery back at half charge (or at its starting level, if lower) at the end of each day, keeps
+  28-58 % of it and favours smaller batteries. A rule without any forecast (store what would be curtailed, sell it
+  in the first hour with free connection capacity and a price above the wear cost) loses money with every battery
+  option.
+- **The gain depends on the price year**: 10-21 m PLN on the first year's prices, 25-49 m PLN on the second's
+  (plant fixed), against 12-26 (North), 28-39 (Central) and 27-38 m PLN (South-east) across the yield scenarios.
+  With 30 % dearer batteries the gain drops to 7-16 m PLN and the best battery to 0.5-1 G x 2 h.
+- The battery turns cheap midday PV into evening sales: the price-driven curtailment of the best plant falls from
+  5.8 to 4.3 % of its energy in the North, from 8.6 to 2.5 % in Central and from 13.9 to 2.4 % in the South-east.
+  With a battery the best South-east plant includes some wind in six of the nine data scenarios.
 - With **prices 20 % lower** the battery gain falls to 0.7-5 m PLN and the best battery shrinks to 0.25-1 G x 2 h,
-  see [Sensitivity](#sensitivity). Perfect foresight also overstates what a real operator would earn.
+  see [Sensitivity](#sensitivity).
 
 ![dispatch week](docs/img/dispatch_week.png)
 
@@ -109,25 +225,29 @@ Economics only: the dispatch is not re-optimised (for lower prices this makes th
 
 | Case | North | Central | South-east |
 |---|---|---|---|
-| base | 25 + 31.25, 1 G x 2 h, **194** | 62.5 + 18.75, 1 G x 4 h, **52** | 62.5 + 12.5, 1 G x 4 h, **65** |
+| base | 25 + 31.25, 1 G x 2 h, **194** | 56.25 + 18.75, 1 G x 4 h, **52** | 62.5 + 12.5, 1 G x 4 h, **65** |
 | discount rate 5 % | 43.75 + 31.25, 1 G x 4 h, **319** | 62.5 + 25, 1 G x 4 h, **148** | 62.5 + 25, 1 G x 4 h, **158** |
-| discount rate 9 % | 12.5 + 31.25, 1 G x 2 h, **112** | 50 + 0, 1 G x 4 h, **-2** | 62.5 + 0, 1 G x 4 h, **13** |
+| discount rate 9 % | 12.5 + 31.25, 1 G x 2 h, **112** | 56.25 + 0, 1 G x 4 h, **-2** | 62.5 + 0, 1 G x 4 h, **13** |
 | PV CAPEX -20 % | 50 + 31.25, 1 G x 4 h, **212** | 75 + 12.5, 1 G x 4 h, **85** | 75 + 6.25, 1 G x 4 h, **99** |
-| wind CAPEX -20 % | 18.75 + 37.5, 1 G x 2 h, **242** | 50 + 31.25, 1 G x 4 h, **89** | 50 + 31.25, 1 G x 4 h, **95** |
-| battery CAPEX -30 % | 31.25 + 31.25, 1 G x 4 h, **224** | 75 + 12.5, 1.5 G x 4 h, **88** | 75 + 6.25, 1.5 G x 4 h, **104** |
+| wind CAPEX -20 % | 18.75 + 37.5, 1 G x 2 h, **242** | 50 + 31.25, 1 G x 4 h, **89** | 56.25 + 25, 1 G x 4 h, **96** |
+| battery CAPEX -30 % | 31.25 + 31.25, 1 G x 4 h, **224** | 68.75 + 12.5, 1.5 G x 4 h, **89** | 75 + 6.25, 1.5 G x 4 h, **104** |
+| battery CAPEX +30 % | 12.5 + 31.25, 0.5 G x 2 h, **177** | 50 + 18.75, 1 G x 2 h, **26** | 56.25 + 12.5, 1 G x 2 h, **35** |
 | prices -20 % | 6.25 + 31.25, 0.5 G x 2 h, **70** | 6.25 + 0, 0.25 G x 2 h, **-15** | 43.75 + 0, 1 G x 2 h, **-9** |
 
 - The optimal oversizing moves with the cost of capital: 1.75-2.5 times at 9 %, 3-3.5 times at 5 %. At 9 % no
   plant in Central has a positive NPV.
 - **The price level matters most.** With prices 20 % lower only the windy North stays profitable; in Central and
   the South-east no size combination has a positive NPV.
-- Revenue of the best plants was 13-16 % higher in October 2025 - September 2026 than a year earlier (average RCE
+- With 30 % cheaper batteries the best option grows to 1.5 G x 4 h in Central and the South-east, still inside the
+  search grid (which goes up to 2 G x 4 h and 1 G x 6 h); no best design in this table lies on its edge.
+- Revenue of the best plants was 11-17 % higher in October 2025 - September 2026 than a year earlier (average RCE
   500 vs 440 PLN/MWh), a reminder of how short a two-year price window is.
 
 ### Scale
 
 The dispatch scales linearly with the connection, so the best ratios are identical for 10, 25 and 50 MW; only
-the fixed part of the grid connection cost differs. NPV per MW of connection (best plant with battery):
+the fixed part of the grid connection cost differs. The near-optimal tolerance is set per MW of connection, so
+the near-optimal sets are the same too. NPV per MW of connection (best plant with battery):
 
 | Connection | North | Central | South-east |
 |---|---|---|---|
@@ -217,9 +337,40 @@ $`p_t \ge 0`$, else 0. With a battery each combination is one LP of 70,080 varia
 1.5 s.
 
 Dispatch is linear in $`G`$ when all capacities are multiples of it, so the physics is simulated once per site
-with $`G`$ = 1 MW for PV 0-3.5 MWp and wind 0-2 MW (steps of 0.25-0.5) and eight battery options (none,
-0.25 G x 2 h, 0.5 G x 2 h and 4 h, 1 G x 2 h, 4 h and 6 h, 1.5 G x 4 h, where 1 G x 4 h means 1 MW and 4 MWh per MW
-of connection), then scaled to 10, 25 and 50 MW.
+with $`G`$ = 1 MW for PV 0-3.5 MWp and wind 0-2 MW in steps of 0.25 and nine battery options (none,
+0.25 G x 2 h, 0.5 G x 2 h and 4 h, 1 G x 2 h, 4 h and 6 h, 1.5 G x 4 h and 2 G x 4 h, where 1 G x 4 h means 1 MW and
+4 MWh per MW of connection), then scaled to 10, 25 and 50 MW. 134 PV x wind sizes (all but the empty plant) times
+nine battery options give 1,206 configurations per site.
+
+### Near-optimal sets and data scenarios
+
+Two years of prices and weather are a small sample for a 25-year decision, and near the top the NPV surface is
+flat, so a single argmax is not a robust answer. The report therefore adds three things:
+
+- **Near-optimal set**: every design whose NPV is within 0.4 m PLN per MW of connection (10 m PLN at 25 MW) of the
+  best design of its battery class (without a battery, or with any battery option).
+- **Data scenarios**: the whole search is repeated with each price year valued on its own (its prices and
+  generation repeated for the whole life), and on re-simulated generation: the window's profiles rescaled to the
+  mean capacity factors of 2020-2025 ("long-term yield", PV x0.96-0.98, wind x1.02-1.05), PV and wind yields
+  +-5 %, and wind -15 % (a capacity factor of about 33 % instead of 38.5 % at the northern site). Prices are kept
+  as they are, so these scenarios move volume, not the price-weather pattern.
+- **Minimax regret**: for every design, the largest shortfall against the best design of any data scenario; the
+  design with the smallest worst shortfall is the most robust choice.
+
+### Less informed operators
+
+Perfect foresight over two years is an upper bound. The battery is also dispatched, at the plant sizes of the
+base case, by three operators with less information:
+
+- **decided daily at noon, 36 h ahead**: at local noon the LP is solved up to the end of the next day (as after the
+  day-ahead auction, with generation known as well), and the first 24 h are kept;
+- **decided daily at midnight, 24 h ahead**: one LP per local day, which must end at its 50 % state of charge (or
+  at the level it started from, if lower);
+- **no forecast**: store energy that would otherwise be curtailed (above the connection or at a negative price) and
+  release it into free connection capacity whenever the price is above the wear cost.
+
+The battery value is the NPV gain of the best battery option added to the best plant without a battery of the
+same case, with PV and wind unchanged; "re-sized" compares the best design with a battery with the best without.
 
 ### Economics
 
@@ -275,13 +426,18 @@ Real 2025 PLN, pre-tax, all in [`config/default.toml`](config/default.toml). Cha
   balances (generation = export + curtailment + charge - discharge), that the state of charge stays within its
   limits and follows the efficiency equation, that a battery never lowers the optimum, a hand-solved shift case,
   the PSE end-of-interval and DST conventions, the Open-Meteo time shift, cache and request budget, the NPV and
-  LCOE formulas (LCOE is the break-even price) and the dashboard payload.
+  LCOE formulas (LCOE is the break-even price), the limited-foresight dispatch (it respects the same limits, a
+  single window reproduces perfect foresight and rolling windows never beat it once the energy left in the
+  battery is credited), the no-forecast rule, the
+  near-optimal set and minimax regret on small hand-made tables, the per-year results and the dashboard payload.
 
 ## Limitations
 
-- **Perfect foresight and an upper bound.** Prices and generation are known for the whole window. A real
-  operator bids day-ahead with forecast errors and pays imbalance costs; the battery value in particular is an
-  upper bound.
+- **Perfect foresight and an upper bound.** Sizing assumes prices and generation known for the whole window.
+  The limited-foresight runs still know the next 24-36 hours exactly; a real operator bids day-ahead with
+  forecast errors and pays imbalance costs, so even the noon result is an upper bound.
+- **Two years of data.** The data scenarios show how much the best size and NPV move between the two price years
+  and with +-5 % yields; they are a sensitivity check, not a probability distribution.
 - **Today's prices for 25 years.** Prices of October 2024 - September 2026 are repeated in real terms. More PV
   and storage in the system will move both the capture prices and the spreads the battery lives on; the sign of
   the net effect is not known.
@@ -291,13 +447,16 @@ Real 2025 PLN, pre-tax, all in [`config/default.toml`](config/default.toml). Cha
   earn more (see [bess-arbitrage-pl](https://github.com/kwwaleszczynski-del/bess-arbitrage-pl) for standalone
   arbitrage).
 - **Hourly resolution.** RCE is quarter-hourly; with generation flat within the hour the hourly mean price gives
-  the same revenue, but the battery loses intra-hour arbitrage.
+  the same revenue, but the battery loses intra-hour arbitrage. Hourly means also smooth out short peaks of wind
+  and PV (gusts, cloud edges): at 15-minute or 1-minute resolution more energy would sit above the connection, so
+  the grid-limited curtailment here is understated by an amount this model cannot estimate.
 - **ERA5 is a 31 km reanalysis.** It smooths local wind and cloud; the irradiance check above shows ERA5 within
   a few per cent of satellite data, but no site-level wind measurement was available. The MM92 curve was
   measured with nacelle anemometers (2-4 % optimistic in partial load) and a 2 MW, 92 m rotor is older
   technology than what is built today (larger rotors give higher capacity factors).
 - **Simplified costs.** One CAPEX per MW regardless of size (except the grid connection), no financing
-  structure, no taxes, linear PV degradation and a flat battery wear cost.
+  structure, no taxes, linear PV degradation and a flat battery wear cost. Battery capacity fade is not
+  modelled: the battery keeps its nominal capacity until it is replaced in year 13, whose cost stands in for it.
 
 ## Run it
 
@@ -311,8 +470,10 @@ python -m cable_pooling run --workers 8
 `fetch` downloads ERA5 (Open-Meteo, three requests of weight 88 in total 264 "calls"; the free tier allows
 10,000 per day per IP and the client keeps a ledger and refuses requests above `--max-weight`), RCE prices
 (PSE) and the PVGIS irradiance and yield check; everything is cached in `data/` (not in the repository).
-`simulate` runs 2,568 configurations (2,247 of them LPs) in about 15 minutes on 10 cores; `report` writes `results/`,
-`docs/img/` and `docs/index.html` in about 15 s.
+`simulate` runs 1,206 configurations per site (1,072 of them LPs) for the base case and each of the six
+re-simulated yield scenarios, 25,326 in all, in about 1 h 45 min with 20 worker processes (about 17 min for the
+base case alone); `report` values every design in every data scenario, re-dispatches the battery with limited
+foresight and writes `results/`, `docs/img/` and `docs/index.html` in about 75 s.
 
 ```
 config/default.toml       sites, technology, sizing grid, costs and finance (with sources)
@@ -321,13 +482,14 @@ src/cable_pooling/
   pse_api.py              RCE through pse-opendata (monthly Parquet cache), hourly aggregation
   pvgis.py                PVGIS-SARAH3 irradiance and PV yield cross-check
   pv.py, wind.py          generation models (pvlib; MM92 curve in data/mm92_kelmarsh_2017.csv)
-  dispatch.py             export / storage / curtailment LP behind the connection
-  sizing.py               grid search over sizes, in parallel
+  dispatch.py             export / storage / curtailment LP behind the connection, rolling-horizon and rule dispatch
+  sizing.py               grid search over sizes and yield scenarios, in parallel
+  robustness.py           data scenarios, near-optimal sets, minimax regret
   economics.py            NPV, LCOE, frontier
   complementarity.py      correlations, profiles, capture prices
   plots.py, dashboard.py  README charts and the GitHub Pages dashboard
   pipeline.py, cli.py     fetch / simulate / report
-tests/                    49 tests on synthetic data, no network
+tests/                    67 tests on synthetic data, no network
 ```
 
 ## Data and licenses

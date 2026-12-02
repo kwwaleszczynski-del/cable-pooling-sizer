@@ -6,19 +6,21 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
-from cable_pooling import complementarity as comp  # noqa: E402
-from cable_pooling.economics import bess_label  # noqa: E402
-from cable_pooling.economics import frontier as frontier_table  # noqa: E402
+from cable_pooling import complementarity as comp
+from cable_pooling.economics import bess_label
+from cable_pooling.economics import best as economics_best
+from cable_pooling.economics import frontier as frontier_table
 
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 WIND, PV, BATTERY = "#2a78d6", "#eb6834", "#1baf7a"
 # battery options: no battery in muted ink, then the categorical slots in fixed order
-SERIES = [MUTED, "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"]
+SERIES = [MUTED, "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#8f5b2e"]
 BLUES = LinearSegmentedColormap.from_list("blues", ["#cde2fb", "#86b6ef", "#3987e5", "#256abf", "#104281", "#0d366b"])
 DIVERGING = LinearSegmentedColormap.from_list("npv", ["#b3261e", "#e34948", "#f3b3b2", "#f0efec", "#9ec5f4",
                                                       "#3987e5", "#104281"])
@@ -118,6 +120,72 @@ def heatmaps(econ: pd.DataFrame, cfg, names: dict, value: str, path: Path) -> No
     fig.suptitle(f"{title} of each PV x wind size, {g:g} MW connection, no battery "
                  f"(star = best NPV, line = installed capacity equal to the connection)", x=0.01, ha="left",
                  fontsize=11.5, fontweight="bold", color=INK)
+    fig.tight_layout()
+    _save(fig, path)
+
+
+def npv_heatmaps(econ: pd.DataFrame, cfg, names: dict, tol_pln: float, optima: pd.DataFrame, path: Path) -> None:
+    """NPV over PV x wind sizes per site: without a battery (top) and with the best battery option (bottom).
+
+    Outline = near-optimal designs (NPV within ``tol_pln`` of the best of the battery class); star = best design;
+    circles = PV and wind of the best design in each other data scenario (``optima``, from ``robustness_tables``),
+    with the number of scenarios when several coincide.
+    """
+    pv_r, w_r = list(cfg.sizing.pv_ratios), list(cfg.sizing.wind_ratios)
+    sites = [s.key for s in cfg.sites]
+    g = float(econ["grid_mw"].iloc[0])
+    fig, axes = plt.subplots(2, len(sites), figsize=(4.6 * len(sites), 8.6), sharey=True)
+    for j, k in enumerate(sites):
+        se = econ[econ["site"] == k]
+        best_b = economics_best(se[se["bess_hours"] > 0])
+        rows = [("no battery", se[se["bess_hours"] == 0], se[se["bess_hours"] == 0]),
+                (f"battery {bess_label(best_b['bess_power_ratio'], best_b['bess_hours'])}",
+                 se[(se["bess_power_ratio"] == best_b["bess_power_ratio"]) & (se["bess_hours"] == best_b["bess_hours"])],
+                 se[se["bess_hours"] > 0])]
+        for i, (label, data, cls) in enumerate(rows):
+            ax = axes[i, j]
+            m = _matrix(data, "npv_pln", pv_r, w_r) / 1e6
+            lim = np.nanmax(np.abs(m))
+            im = ax.imshow(m, origin="lower", cmap=DIVERGING, norm=TwoSlopeNorm(0.0, -lim, lim), aspect="auto")
+            near = np.nan_to_num(m * 1e6, nan=-np.inf) >= cls["npv_pln"].max() - tol_pln
+            p = np.pad(near, 1)
+            edges = []      # cell edges between a near-optimal cell and any other cell (or the border)
+            for y, x in zip(*np.nonzero(near), strict=True):
+                if not p[y, x + 1]:
+                    edges.append([(x - 0.5, y - 0.5), (x + 0.5, y - 0.5)])
+                if not p[y + 2, x + 1]:
+                    edges.append([(x - 0.5, y + 0.5), (x + 0.5, y + 0.5)])
+                if not p[y + 1, x]:
+                    edges.append([(x - 0.5, y - 0.5), (x - 0.5, y + 0.5)])
+                if not p[y + 1, x + 2]:
+                    edges.append([(x + 0.5, y - 0.5), (x + 0.5, y + 0.5)])
+            ax.add_collection(LineCollection(edges, colors=INK, linewidths=1.6, capstyle="projecting", zorder=2))
+            ax.contour(_matrix(data, "oversizing", pv_r, w_r), levels=[1.0], colors=[INK2], linewidths=1.0)
+            b = economics_best(cls)
+            ax.scatter([pv_r.index(b["pv_ratio"])], [w_r.index(b["wind_ratio"])], marker="*", s=220, facecolors=INK,
+                       edgecolors=SURFACE, linewidths=1.5, zorder=4)
+            o = optima[(optima["site"] == k) & (optima["battery_class"] == ("no battery" if i == 0 else "with battery"))
+                       & (optima["scenario"] != "base")]
+            for (pv_mwp, wind_mw), n in o.groupby(["pv_mwp", "wind_mw"]).size().items():
+                x, y = pv_r.index(round(pv_mwp / g, 4)), w_r.index(round(wind_mw / g, 4))
+                ax.scatter([x], [y], s=110, facecolors="none", edgecolors=INK, linewidths=1.3, zorder=3)
+                if n > 1:
+                    ax.annotate(str(n), (x, y), xytext=(6, 5), textcoords="offset points", fontsize=8, color=INK)
+            ax.set_xticks(range(len(pv_r)), [f"{x * g:g}" for x in pv_r], rotation=90)
+            ax.set_yticks(range(len(w_r)), [f"{x * g:g}" for x in w_r])
+            ax.grid(False)
+            ax.set_title(f"{names[k]}\n{label}", loc="left", fontsize=9.5)
+            if i == 1:
+                ax.set_xlabel("PV [MWp]")
+            cb = fig.colorbar(im, ax=ax, shrink=0.9, pad=0.02)
+            cb.set_label("NPV [m PLN]", color=INK2)
+            cb.outline.set_visible(False)
+        axes[0, 0].set_ylabel("Wind [MW]")
+        axes[1, 0].set_ylabel("Wind [MW]")
+    fig.suptitle(f"NPV of each PV x wind size, {g:g} MW connection. Star = best design; outline = designs within "
+                 f"{tol_pln / 1e6:g} m PLN of it;\ncircles = best design when one price year is valued alone or the "
+                 "yields change (number = scenarios at that size); grey line = installed capacity equal to the "
+                 "connection", x=0.01, ha="left", fontsize=10.5, fontweight="bold", color=INK)
     fig.tight_layout()
     _save(fig, path)
 

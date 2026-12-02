@@ -4,7 +4,7 @@ import pytest
 
 from cable_pooling import complementarity as comp
 from cable_pooling.config import BessTech, Sizing, load_config
-from cable_pooling.sizing import operating_year, sweep, tasks
+from cable_pooling.sizing import operating_year, strategies, sweep, tasks
 
 
 def economic_frame(n_days=14, seed=1):
@@ -86,3 +86,32 @@ def test_config_rejects_unknown_keys(tmp_path):
                  '[pv]\ntilt=30\n', encoding="utf-8")
     with pytest.raises(ValueError, match="unknown keys"):
         load_config(p)
+
+
+def test_per_year_columns_add_up(phys):
+    # 14 days are one (partial) operating year: the year total equals the window total
+    years = 24 * 14 / 8760
+    for c in ("gen_mwh", "export_mwh", "revenue_pln", "curtailed_mwh", "discharged_mwh", "wear_cost_pln"):
+        stem, unit = c.rsplit("_", 1)
+        np.testing.assert_allclose(phys[f"{stem}_y1_{unit}"], phys[c] * years, rtol=1e-9)
+
+
+def test_generation_scales():
+    e = economic_frame()
+    base = sweep(e, SIZING, BessTech(), workers=1)
+    scaled = sweep(e, SIZING, BessTech(), workers=1, pv_scale=0.9, wind_scale=1.1)
+    np.testing.assert_allclose(scaled["pv_gen_mwh"], base["pv_gen_mwh"] * 0.9, rtol=1e-9)
+    wind = base["gen_mwh"] - base["pv_gen_mwh"]
+    np.testing.assert_allclose(scaled["gen_mwh"] - scaled["pv_gen_mwh"], wind * 1.1, rtol=1e-9)
+
+
+def test_strategies_never_beat_perfect_foresight_by_much(phys):
+    e = economic_frame()
+    ops = strategies(e, [(1.0, 1.0)], SIZING.bess_options, BessTech(), workers=1)
+    assert sorted(ops["strategy"].unique()) == ["daily", "noon", "rule"]
+    assert (ops["bess_hours"] > 0).all() and len(ops) == 3
+    perfect = phys[(phys["pv_ratio"] == 1.0) & (phys["wind_ratio"] == 1.0) & (phys["bess_hours"] > 0)].iloc[0]
+    net = ops["revenue_pln"] - ops["wear_cost_pln"]
+    # the end-of-window state of charge may differ slightly between strategies
+    assert (net <= perfect["revenue_pln"] - perfect["wear_cost_pln"] + 0.01 * perfect["revenue_pln"]).all()
+    assert (ops["export_mwh"] <= 8760 + 1e-6).all()

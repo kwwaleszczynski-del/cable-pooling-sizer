@@ -7,7 +7,7 @@ Usage:
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +18,7 @@ from cable_pooling.economics import bess_label
 
 PLOTLY_JS = "https://cdn.plot.ly/plotly-2.35.2.min.js"
 METRICS = {
-    "npv_pln": ("NPV", "m PLN", 1e-6, 2),
+    "npv_pln": ("NPV", "m PLN", 1e-6, 4),     # 100 PLN: the best designs can differ by a few k PLN
     "lcoe_pln_mwh": ("LCOE", "PLN/MWh", 1.0, 0),
     "curtailed_pct": ("Energy curtailed", "% of generation", 1.0, 1),
     "grid_utilisation_pct": ("Connection utilisation", "% of 8760 h at full power", 1.0, 1),
@@ -39,8 +39,31 @@ def _matrices(econ: pd.DataFrame, pv_r, w_r) -> dict:
     return out
 
 
+def _robust_payload(robust: dict | None, battery: pd.DataFrame | None) -> dict:
+    """site -> connection size -> scenario optima, minimax-regret designs and battery value, rounded for the page."""
+    out: dict = {}
+    if robust is None:
+        return out
+    cols = {"scenario_optima": ["scenario", "battery_class", "pv_mwp", "wind_mw", "battery", "oversizing",
+                                "curtailed_pct", "npv_pln", "at_grid_edge"],
+            "minimax_regret": ["battery_class", "pv_mwp", "wind_mw", "battery", "oversizing", "max_regret_pln",
+                               "worst_scenario", "npv_min_pln", "npv_max_pln"],
+            "near_optimal": ["battery_class", "n_designs", "pv_mwp_min", "pv_mwp_max", "wind_mw_min", "wind_mw_max",
+                             "oversizing_min", "oversizing_max", "curtailed_pct_min", "curtailed_pct_max"]}
+    tables = {**{k: robust[k][["site", "grid_mw", *c]] for k, c in cols.items()}}
+    if battery is not None:
+        tables["battery"] = battery[["site", "grid_mw", "case_label", "pv_mwp", "wind_mw", "battery", "gain_fixed_plant_pln",
+                                     "gain_resized_pln", "cycles_per_year_nominal"]]
+    for name, table in tables.items():
+        for (site, g), grp in table.groupby(["site", "grid_mw"]):
+            rows = grp.drop(columns=["site", "grid_mw"]).round(3).astype(object)
+            rows = rows.where(pd.notna(rows), None).to_dict(orient="records")
+            out.setdefault(site, {}).setdefault(f"{g:g}", {})[name] = rows
+    return out
+
+
 def payload(cfg, econ: pd.DataFrame, profiles, comp: pd.DataFrame, annual: pd.DataFrame, weeks: dict,
-            report_grid: float) -> dict:
+            report_grid: float, robust: dict | None = None, battery: pd.DataFrame | None = None) -> dict:
     pv_r, w_r = list(cfg.sizing.pv_ratios), list(cfg.sizing.wind_ratios)
     options = [list(o) for o in cfg.sizing.bess_options]
     results = {}
@@ -67,7 +90,7 @@ def payload(cfg, econ: pd.DataFrame, profiles, comp: pd.DataFrame, annual: pd.Da
                               f"{bess_label(row['bess_power_ratio'], row['bess_hours'])} per MW of connection"},
         })
     return {
-        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "generated": datetime.now(UTC).strftime("%Y-%m-%d"),
         "weather_period": [str(cfg.weather_start), str(cfg.weather_end)],
         "economic_window": [str(cfg.economics_start), str(cfg.economics_end)],
         "report_grid": report_grid, "pv_ratios": pv_r, "wind_ratios": w_r, "grids": [float(g) for g in cfg.sizing.connection_sizes_mw],
@@ -77,12 +100,15 @@ def payload(cfg, econ: pd.DataFrame, profiles, comp: pd.DataFrame, annual: pd.Da
                         "pv_capex": cfg.costs.pv_capex_pln_per_mwp, "wind_capex": cfg.costs.wind_capex_pln_per_mw,
                         "bess_capex_mwh": cfg.costs.bess_capex_pln_per_mwh},
         "sites": sites, "results": results,
+        "tolerance_per_mw": cfg.robustness.near_optimal_pln_per_mw, "robust": _robust_payload(robust, battery),
     }
 
 
-def write(cfg, econ, profiles, comp, annual, weeks, report_grid: float, path: Path) -> None:
+def write(cfg, econ, profiles, comp, annual, weeks, report_grid: float, path: Path, robust: dict | None = None,
+          battery: pd.DataFrame | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = json.dumps(payload(cfg, econ, profiles, comp, annual, weeks, report_grid), separators=(",", ":"), allow_nan=False)
+    data = json.dumps(payload(cfg, econ, profiles, comp, annual, weeks, report_grid, robust, battery),
+                      separators=(",", ":"), allow_nan=False)
     html = TEMPLATE.replace("__PLOTLY__", PLOTLY_JS).replace("__DATA__", data.replace("</", "<\\/"))
     path.write_text(html, encoding="utf-8")
 
@@ -151,7 +177,9 @@ a { color: var(--wind); }
 <h1>Cable pooling sizer</h1>
 <p class="lead">How much PV, wind and battery storage to put behind one grid connection in Poland. Every cell is a
 two-year hourly simulation (perfect-foresight dispatch on PSE RCE prices, ERA5 weather), valued with the
-illustrative cost assumptions listed at the bottom. Not investment advice.</p>
+illustrative cost assumptions listed at the bottom. One two-year window does not pin down a single best size: the
+page marks every design close to the best and shows how the best design moves when one price year is valued alone
+or the yields change. Not investment advice.</p>
 
 <div class="controls">
   <label>Location <select id="site"></select></label>
@@ -166,8 +194,7 @@ illustrative cost assumptions listed at the bottom. Not investment advice.</p>
   <div class="card"><div id="heat" class="chart"></div></div>
   <div class="card"><div id="frontier" class="chart"></div></div>
 </div>
-<p class="note">Heatmap: rows = wind MW, columns = PV MWp; the star marks the highest NPV for the selected battery option.
-Right: the best NPV reachable at each oversizing level (PV MWp + wind MW per MW of connection) for every battery option.</p>
+<p class="note" id="heatnote"></p>
 
 <h2>Complementarity of PV and wind</h2>
 <div class="grid2">
@@ -180,6 +207,16 @@ Right: the best NPV reachable at each oversizing level (PV MWp + wind MW per MW 
 <div class="card"><div id="week" class="chart tall"></div></div>
 <p class="note" id="weeknote"></p>
 
+<h2>How firm is the best size?</h2>
+<p class="note" id="robustnote"></p>
+<div class="card scroll"><table id="robust"></table></div>
+<p class="note" id="regretnote"></p>
+
+<h2>What the battery adds</h2>
+<p class="note">The best battery option added to the best plant without a battery (PV and wind unchanged), as an NPV gain,
+in each case; "re-sized" lets PV and wind change around the battery. Negative = no battery option pays.</p>
+<div class="card scroll"><table id="battery"></table></div>
+
 <h2>Best configuration per battery option</h2>
 <div class="card scroll"><table id="table"></table></div>
 
@@ -191,7 +228,7 @@ const D = JSON.parse(document.getElementById("data").textContent);
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = (v, d) => v === null || v === undefined ? "n/a" : v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
-const SERIES = ["#898781", "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"];
+const SERIES = ["#898781", "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#8f5b2e"];
 
 function fill(sel, items, labels) {
   sel.innerHTML = items.map((v, i) => `<option value="${v}">${labels ? labels[i] : v}</option>`).join("");
@@ -244,11 +281,26 @@ function drawHeat(c) {
     hovertemplate: `PV %{x} MWp, wind %{y} MW<br>${meta.label}: %{z}<extra></extra>`};
   const star = {type: "scatter", mode: "markers", x: [x[b.j]], y: [y[b.i]], hoverinfo: "skip", showlegend: false,
     marker: {symbol: "star", size: 16, color: css("--ink"), line: {color: css("--surface"), width: 2}}};
-  Plotly.react("heat", [heat, star], layout({
+  const near = nearCells(c), nearX = [], nearY = [];
+  near.forEach(([i, j]) => { nearX.push(x[j]); nearY.push(y[i]); });
+  const ring = {type: "scatter", mode: "markers", x: nearX, y: nearY, hoverinfo: "skip", showlegend: false,
+    marker: {symbol: "square-open", size: 13, color: css("--ink"), line: {width: 1.5}}};
+  Plotly.react("heat", [heat, ring, star], layout({
     title: {text: `${meta.label} [${meta.unit}], ${c.bess}`, x: 0.02, font: {size: 14, color: css("--ink")}},
     xaxis: {title: "PV [MWp]", type: "category", linecolor: css("--axis"), automargin: true},  // rotated labels on phones push the title down
     yaxis: {title: "Wind [MW]", type: "category", linecolor: css("--axis")},
   }), CONF);
+}
+
+function classBest(c) {
+  const opts = c.bess === "no battery" ? ["no battery"] : D.bess_options.filter(o => o !== "no battery");
+  return Math.max(...opts.map(o => argmax(c.res[o].npv_pln).v));
+}
+
+function nearCells(c) {
+  const tol = D.tolerance_per_mw * c.g / 1e6, top = classBest(c), out = [];
+  c.res[c.bess].npv_pln.forEach((row, i) => row.forEach((v, j) => { if (v !== null && v >= top - tol) out.push([i, j]); }));
+  return out;
 }
 
 function drawFrontier(c) {
@@ -277,8 +329,10 @@ function drawTiles(c) {
   const r = c.res[c.bess], b = argmax(r.npv_pln);
   const noB = c.res["no battery"], b0 = argmax(noB.npv_pln);
   const pv = D.pv_ratios[b.j] * c.g, w = D.wind_ratios[b.i] * c.g;
+  const near = nearCells(c), np = near.map(([i, j]) => D.pv_ratios[j] * c.g), nw = near.map(([i, j]) => D.wind_ratios[i] * c.g);
+  const nearText = near.length ? `${near.length} near-optimal: PV ${fmt(Math.min(...np), 1)}-${fmt(Math.max(...np), 1)} MWp, wind ${fmt(Math.min(...nw), 1)}-${fmt(Math.max(...nw), 1)} MW` : "this option is not near-optimal";
   const tiles = [
-    ["Best size (" + c.bess + ")", `${fmt(pv, 1)} MWp + ${fmt(w, 1)} MW`, `${fmt(D.pv_ratios[b.j] + D.wind_ratios[b.i], 2)} x the connection`],
+    ["Best size (" + c.bess + ")", `${fmt(pv, 1)} MWp + ${fmt(w, 1)} MW`, `${fmt(D.pv_ratios[b.j] + D.wind_ratios[b.i], 2)} x the connection; ${nearText}`],
     ["NPV", `${fmt(r.npv_pln[b.i][b.j], 1)} m PLN`, `no battery best: ${fmt(noB.npv_pln[b0.i][b0.j], 1)} m PLN`],
     ["LCOE", `${fmt(r.lcoe_pln_mwh[b.i][b.j], 0)} PLN/MWh`, `capture price ${fmt(r.capture_price_pln_mwh[b.i][b.j], 0)} PLN/MWh`],
     ["Energy curtailed", `${fmt(r.curtailed_pct[b.i][b.j], 1)} %`, "grid limit + negative prices"],
@@ -343,9 +397,37 @@ function drawTable(c) {
     + `<th>Curtailed %</th><th>Utilisation %</th><th>Capture PLN/MWh</th></tr></thead><tbody>${rows.join("")}</tbody>`;
 }
 
+function drawRobust(c) {
+  const R = (D.robust[c.site.key] || {})[String(c.g)];
+  const tol = fmt(D.tolerance_per_mw * c.g / 1e6, 0);
+  $("heatnote").textContent = `Heatmap: rows = wind MW, columns = PV MWp; star = highest NPV for the selected battery option; squares = designs `
+    + `with NPV within ${tol} m PLN of the best design of the same battery class (no battery, or any battery). Right: the best NPV reachable `
+    + `at each oversizing level (PV MWp + wind MW per MW of connection) for every battery option.`;
+  if (!R) { $("robust").innerHTML = ""; return; }
+  const cell = r => r ? `${fmt(r.pv_mwp, 2)} + ${fmt(r.wind_mw, 2)}${r.battery !== "no battery" ? ", " + r.battery : ""} (${fmt(r.oversizing, 2)}x), <b>${fmt(r.npv_pln / 1e6, 1)}</b>${r.at_grid_edge ? " *" : ""}` : "n/a";
+  const names = [...new Set(R.scenario_optima.map(r => r.scenario))];
+  const rows = names.map(n => {
+    const nb = R.scenario_optima.find(r => r.scenario === n && r.battery_class === "no battery");
+    const wb = R.scenario_optima.find(r => r.scenario === n && r.battery_class === "with battery");
+    return `<tr><td>${n}</td><td>${cell(nb)}</td><td>${fmt(nb.curtailed_pct, 1)}</td><td>${cell(wb)}</td><td>${fmt(wb.curtailed_pct, 1)}</td></tr>`;
+  });
+  $("robust").innerHTML = `<thead><tr><th>Data scenario</th><th>Best without battery: PV MWp + wind MW, NPV m PLN</th><th>Curtailed %</th>`
+    + `<th>Best with battery</th><th>Curtailed %</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  $("robustnote").textContent = `Best design at a ${fmt(c.g, 0)} MW connection when one price year is valued on its own (prices of that year repeated `
+    + `for the whole life) or the generation is re-simulated with long-term or shifted yields. * = on the edge of the search grid.`;
+  $("regretnote").textContent = R.minimax_regret.map(r => `Most robust ${r.battery_class === "no battery" ? "plant without a battery" : "plant with a battery"}: `
+    + `${fmt(r.pv_mwp, 2)} MWp + ${fmt(r.wind_mw, 2)} MW${r.battery !== "no battery" ? ", " + r.battery : ""}, at most ${fmt(r.max_regret_pln / 1e6, 1)} m PLN `
+    + `below the best design of any scenario (worst: ${r.worst_scenario}); its NPV ranges ${fmt(r.npv_min_pln / 1e6, 1)} to ${fmt(r.npv_max_pln / 1e6, 1)} m PLN.`).join(" ");
+  const B = R.battery || [];
+  $("battery").innerHTML = `<thead><tr><th>Case</th><th>Plant (PV MWp + wind MW)</th><th>Best battery</th><th>Gain, plant fixed [m PLN]</th>`
+    + `<th>Gain, re-sized [m PLN]</th><th>Cycles / year</th></tr></thead><tbody>` + B.map(r => `<tr><td>${r.case_label}</td>`
+    + `<td>${fmt(r.pv_mwp, 2)} + ${fmt(r.wind_mw, 2)}</td><td>${r.battery}</td><td>${fmt(r.gain_fixed_plant_pln / 1e6, 1)}</td>`
+    + `<td>${r.gain_resized_pln === null ? "-" : fmt(r.gain_resized_pln / 1e6, 1)}</td><td>${fmt(r.cycles_per_year_nominal, 0)}</td></tr>`).join("") + "</tbody>";
+}
+
 function draw() {
   const c = current();
-  drawTiles(c); drawHeat(c); drawFrontier(c); drawComplementarity(c); drawWeek(c); drawTable(c);
+  drawTiles(c); drawHeat(c); drawFrontier(c); drawComplementarity(c); drawWeek(c); drawRobust(c); drawTable(c);
 }
 ["site", "grid", "bess", "metric"].forEach(id => $(id).addEventListener("change", draw));
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);

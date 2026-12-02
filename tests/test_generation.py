@@ -5,7 +5,12 @@ import pytest
 
 from cable_pooling.config import PVParams, WindParams
 from cable_pooling.pv import plane_of_array, pv_power_per_mwp
-from cable_pooling.wind import hub_height_speed, load_power_curve, power_per_unit, wind_power_per_mw
+from cable_pooling.wind import (
+    hub_height_speed,
+    load_power_curve,
+    power_per_unit,
+    wind_power_per_mw,
+)
 
 
 def test_power_curve_shape():

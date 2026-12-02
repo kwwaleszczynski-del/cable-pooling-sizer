@@ -1,0 +1,163 @@
+site,grid_mw,battery_class,scenario,pv_mwp,wind_mw,battery,oversizing,curtailed_pct,npv_pln,at_grid_edge,n_near_optimal
+central,10.0000,no battery,base,15.0000,10.0000,no battery,2.5000,12.5616,-339466.5649,False,42
+central,10.0000,no battery,long-term yield,12.5000,10.0000,no battery,2.2500,11.0189,2677099.9878,False,28
+central,10.0000,no battery,PV -5 %,12.5000,10.0000,no battery,2.2500,10.8210,-2483985.3262,False,46
+central,10.0000,no battery,PV +5 %,15.0000,7.5000,no battery,2.2500,12.9742,1808318.7765,False,36
+central,10.0000,no battery,wind -5 %,17.5000,0.0000,no battery,1.7500,18.2543,-2323167.0210,False,27
+central,10.0000,no battery,wind +5 %,15.0000,10.0000,no battery,2.5000,12.6508,4799837.9056,False,25
+central,10.0000,no battery,wind -15 %,17.5000,0.0000,no battery,1.7500,18.2543,-2323167.0210,False,11
+central,10.0000,no battery,price year 1,15.0000,0.0000,no battery,1.5000,17.3649,-6418796.7044,False,50
+central,10.0000,no battery,price year 2,15.0000,10.0000,no battery,2.5000,12.0483,7974926.4549,False,26
+central,10.0000,with battery,base,22.5000,7.5000,1 G x 4 h,3.0000,7.2781,17367451.5207,False,33
+central,10.0000,with battery,long-term yield,22.5000,10.0000,1 G x 4 h,3.2500,7.6662,18704929.8189,False,41
+central,10.0000,with battery,PV -5 %,22.5000,7.5000,1 G x 4 h,3.0000,6.7738,13808207.0003,False,42
+central,10.0000,with battery,PV +5 %,22.5000,7.5000,1 G x 4 h,3.0000,7.8009,20841436.1237,False,31
+central,10.0000,with battery,wind -5 %,25.0000,5.0000,1 G x 4 h,3.0000,8.3986,14375293.8900,False,36
+central,10.0000,with battery,wind +5 %,22.5000,10.0000,1 G x 4 h,3.2500,7.9446,21386486.3816,False,32
+central,10.0000,with battery,wind -15 %,27.5000,0.0000,1 G x 4 h,2.7500,10.7877,13014412.2121,False,21
+central,10.0000,with battery,price year 1,22.5000,5.0000,1 G x 4 h,2.7500,7.3917,5120774.0643,False,76
+central,10.0000,with battery,price year 2,25.0000,10.0000,1 G x 4 h,3.5000,8.6309,30953843.9041,False,51
+central,25.0000,no battery,base,37.5000,25.0000,no battery,2.5000,12.5616,7773389.8029,False,42
+central,25.0000,no battery,long-term yield,31.2500,25.0000,no battery,2.2500,11.0189,15314806.1845,False,28
+central,25.0000,no battery,PV -5 %,31.2500,25.0000,no battery,2.2500,10.8210,2412092.8997,False,46
+central,25.0000,no battery,PV +5 %,37.5000,18.7500,no battery,2.2500,12.9742,13142853.1562,False,36
+central,25.0000,no battery,wind -5 %,43.7500,0.0000,no battery,1.7500,18.2543,2814138.6625,False,27
+central,25.0000,no battery,wind +5 %,37.5000,25.0000,no battery,2.5000,12.6508,20621650.9791,False,25
+central,25.0000,no battery,wind -15 %,43.7500,0.0000,no battery,1.7500,18.2543,2814138.6625,False,11
+central,25.0000,no battery,price year 1,37.5000,0.0000,no battery,1.5000,17.3649,-7424935.5458,False,50
+central,25.0000,no battery,price year 2,37.5000,25.0000,no battery,2.5000,12.0483,28559372.3525,False,26
+central,25.0000,with battery,base,56.2500,18.7500,1 G x 4 h,3.0000,7.2781,52040685.0170,False,33
+central,25.0000,with battery,long-term yield,56.2500,25.0000,1 G x 4 h,3.2500,7.6662,55384380.7624,False,41
+central,25.0000,with battery,PV -5 %,56.2500,18.7500,1 G x 4 h,3.0000,6.7738,43142573.7159,False,42
+central,25.0000,with battery,PV +5 %,56.2500,18.7500,1 G x 4 h,3.0000,7.8009,60725646.5245,False,31
+central,25.0000,with battery,wind -5 %,62.5000,12.5000,1 G x 4 h,3.0000,8.3986,44560290.9401,False,36
+central,25.0000,with battery,wind +5 %,56.2500,25.0000,1 G x 4 h,3.2500,7.9446,62088272.1690,False,32
+central,25.0000,with battery,wind -15 %,68.7500,0.0000,1 G x 4 h,2.7500,10.7877,41158086.7453,False,21
+central,25.0000,with battery,price year 1,56.2500,12.5000,1 G x 4 h,2.7500,7.3917,21423991.3759,False,76
+central,25.0000,with battery,price year 2,62.5000,25.0000,1 G x 4 h,3.5000,8.6309,86006665.9753,False,51
+central,50.0000,no battery,base,75.0000,50.0000,no battery,2.5000,12.5616,21294817.0825,False,42
+central,50.0000,no battery,long-term yield,62.5000,50.0000,no battery,2.2500,11.0189,36377649.8458,False,28
+central,50.0000,no battery,PV -5 %,62.5000,50.0000,no battery,2.2500,10.8210,10572223.2762,False,46
+central,50.0000,no battery,PV +5 %,75.0000,37.5000,no battery,2.2500,12.9742,32033743.7892,False,36
+central,50.0000,no battery,wind -5 %,87.5000,0.0000,no battery,1.7500,18.2543,11376314.8018,False,27
+central,50.0000,no battery,wind +5 %,75.0000,50.0000,no battery,2.5000,12.6508,46991339.4349,False,25
+central,50.0000,no battery,wind -15 %,87.5000,0.0000,no battery,1.7500,18.2543,11376314.8018,False,11
+central,50.0000,no battery,price year 1,75.0000,0.0000,no battery,1.5000,17.3649,-9101833.6149,False,50
+central,50.0000,no battery,price year 2,75.0000,50.0000,no battery,2.5000,12.0483,62866782.1816,False,26
+central,50.0000,with battery,base,112.5000,37.5000,1 G x 4 h,3.0000,7.2781,109829407.5107,False,33
+central,50.0000,with battery,long-term yield,112.5000,50.0000,1 G x 4 h,3.2500,7.6662,116516799.0016,False,41
+central,50.0000,with battery,PV -5 %,112.5000,37.5000,1 G x 4 h,3.0000,6.7738,92033184.9085,False,42
+central,50.0000,with battery,PV +5 %,112.5000,37.5000,1 G x 4 h,3.0000,7.8009,127199330.5256,False,31
+central,50.0000,with battery,wind -5 %,125.0000,25.0000,1 G x 4 h,3.0000,8.3986,94868619.3569,False,36
+central,50.0000,with battery,wind +5 %,112.5000,50.0000,1 G x 4 h,3.2500,7.9446,129924581.8148,False,32
+central,50.0000,with battery,wind -15 %,137.5000,0.0000,1 G x 4 h,2.7500,10.7877,88064210.9674,False,21
+central,50.0000,with battery,price year 1,112.5000,25.0000,1 G x 4 h,2.7500,7.3917,48596020.2285,False,76
+central,50.0000,with battery,price year 2,125.0000,50.0000,1 G x 4 h,3.5000,8.6309,177761369.4274,False,51
+north,10.0000,no battery,base,5.0000,12.5000,no battery,1.7500,10.0707,63778792.7264,False,12
+north,10.0000,no battery,long-term yield,0.0000,12.5000,no battery,1.2500,8.4294,66623462.6777,False,10
+north,10.0000,no battery,PV -5 %,0.0000,12.5000,no battery,1.2500,7.7031,63547922.7609,False,10
+north,10.0000,no battery,PV +5 %,7.5000,12.5000,no battery,2.0000,11.4779,64635666.6587,False,12
+north,10.0000,no battery,wind -5 %,5.0000,12.5000,no battery,1.7500,8.6177,56628348.6831,False,12
+north,10.0000,no battery,wind +5 %,2.5000,12.5000,no battery,1.5000,10.5006,70483781.2685,False,11
+north,10.0000,no battery,wind -15 %,2.5000,15.0000,no battery,1.7500,9.5132,40492039.8732,False,14
+north,10.0000,no battery,price year 1,0.0000,12.5000,no battery,1.2500,8.4857,47733455.1996,False,6
+north,10.0000,no battery,price year 2,2.5000,15.0000,no battery,1.7500,14.3755,81524143.9628,False,14
+north,10.0000,with battery,base,10.0000,12.5000,1 G x 2 h,2.2500,8.4240,74025404.3198,False,30
+north,10.0000,with battery,long-term yield,7.5000,12.5000,1 G x 2 h,2.0000,7.7819,76304164.1867,False,29
+north,10.0000,with battery,PV -5 %,7.5000,12.5000,1 G x 2 h,2.0000,7.1178,72742895.5323,False,31
+north,10.0000,with battery,PV +5 %,10.0000,12.5000,1 G x 2 h,2.2500,8.6671,75500744.1578,False,31
+north,10.0000,with battery,wind -5 %,10.0000,12.5000,1 G x 2 h,2.2500,7.2377,67016488.1066,False,37
+north,10.0000,with battery,wind +5 %,7.5000,12.5000,1 G x 2 h,2.0000,8.6596,80475067.4878,False,27
+north,10.0000,with battery,wind -15 %,17.5000,12.5000,1 G x 4 h,3.0000,6.6869,51323320.4288,False,47
+north,10.0000,with battery,price year 1,7.5000,12.5000,1 G x 2 h,2.0000,7.9328,54264949.7299,False,26
+north,10.0000,with battery,price year 2,15.0000,12.5000,1 G x 4 h,2.7500,7.5426,97140692.6919,False,25
+north,25.0000,no battery,base,12.5000,31.2500,no battery,1.7500,10.0707,168069038.0311,False,12
+north,25.0000,no battery,long-term yield,0.0000,31.2500,no battery,1.2500,8.4294,175180712.9094,False,10
+north,25.0000,no battery,PV -5 %,0.0000,31.2500,no battery,1.2500,7.7031,167491863.1172,False,10
+north,25.0000,no battery,PV +5 %,18.7500,31.2500,no battery,2.0000,11.4779,170211222.8619,False,12
+north,25.0000,no battery,wind -5 %,12.5000,31.2500,no battery,1.7500,8.6177,150192927.9228,False,12
+north,25.0000,no battery,wind +5 %,6.2500,31.2500,no battery,1.5000,10.5006,184831509.3864,False,11
+north,25.0000,no battery,wind -15 %,6.2500,37.5000,no battery,1.7500,9.5132,109852155.8980,False,14
+north,25.0000,no battery,price year 1,0.0000,31.2500,no battery,1.2500,8.4857,127955694.2141,False,6
+north,25.0000,no battery,price year 2,6.2500,37.5000,no battery,1.7500,14.3755,212432416.1221,False,14
+north,25.0000,with battery,base,25.0000,31.2500,1 G x 2 h,2.2500,8.4240,193685567.0147,False,30
+north,25.0000,with battery,long-term yield,18.7500,31.2500,1 G x 2 h,2.0000,7.7819,199382466.6819,False,29
+north,25.0000,with battery,PV -5 %,18.7500,31.2500,1 G x 2 h,2.0000,7.1178,190479295.0459,False,31
+north,25.0000,with battery,PV +5 %,25.0000,31.2500,1 G x 2 h,2.2500,8.6671,197373916.6097,False,31
+north,25.0000,with battery,wind -5 %,25.0000,31.2500,1 G x 2 h,2.2500,7.2377,176163276.4816,False,37
+north,25.0000,with battery,wind +5 %,18.7500,31.2500,1 G x 2 h,2.0000,8.6596,209809724.9347,False,27
+north,25.0000,with battery,wind -15 %,43.7500,31.2500,1 G x 4 h,3.0000,6.6869,136930357.2871,False,47
+north,25.0000,with battery,price year 1,18.7500,31.2500,1 G x 2 h,2.0000,7.9328,144284430.5399,False,26
+north,25.0000,with battery,price year 2,37.5000,31.2500,1 G x 4 h,2.7500,7.5426,251473787.9449,False,25
+north,50.0000,no battery,base,25.0000,62.5000,no battery,1.7500,10.0707,341886113.5389,False,12
+north,50.0000,no battery,long-term yield,0.0000,62.5000,no battery,1.2500,8.4294,356109463.2956,False,10
+north,50.0000,no battery,PV -5 %,0.0000,62.5000,no battery,1.2500,7.7031,340731763.7112,False,10
+north,50.0000,no battery,PV +5 %,37.5000,62.5000,no battery,2.0000,11.4779,346170483.2005,False,12
+north,50.0000,no battery,wind -5 %,25.0000,62.5000,no battery,1.7500,8.6177,306133893.3223,False,12
+north,50.0000,no battery,wind +5 %,12.5000,62.5000,no battery,1.5000,10.5006,375411056.2496,False,11
+north,50.0000,no battery,wind -15 %,12.5000,75.0000,no battery,1.7500,9.5132,225452349.2728,False,14
+north,50.0000,no battery,price year 1,0.0000,62.5000,no battery,1.2500,8.4857,261659425.9050,False,6
+north,50.0000,no battery,price year 2,12.5000,75.0000,no battery,1.7500,14.3755,430612869.7210,False,14
+north,50.0000,with battery,base,50.0000,62.5000,1 G x 2 h,2.2500,8.4240,393119171.5061,False,30
+north,50.0000,with battery,long-term yield,37.5000,62.5000,1 G x 2 h,2.0000,7.7819,404512970.8406,False,29
+north,50.0000,with battery,PV -5 %,37.5000,62.5000,1 G x 2 h,2.0000,7.1178,386706627.5685,False,31
+north,50.0000,with battery,PV +5 %,50.0000,62.5000,1 G x 2 h,2.2500,8.6671,400495870.6961,False,31
+north,50.0000,with battery,wind -5 %,50.0000,62.5000,1 G x 2 h,2.2500,7.2377,358074590.4400,False,37
+north,50.0000,with battery,wind +5 %,37.5000,62.5000,1 G x 2 h,2.0000,8.6596,425367487.3461,False,27
+north,50.0000,with battery,wind -15 %,87.5000,62.5000,1 G x 4 h,3.0000,6.6869,279608752.0509,False,47
+north,50.0000,with battery,price year 1,37.5000,62.5000,1 G x 2 h,2.0000,7.9328,294316898.5566,False,26
+north,50.0000,with battery,price year 2,75.0000,62.5000,1 G x 4 h,2.7500,7.5426,508695613.3666,False,25
+southeast,10.0000,no battery,base,17.5000,0.0000,no battery,1.7500,17.7416,2983371.4739,False,25
+southeast,10.0000,no battery,long-term yield,15.0000,10.0000,no battery,2.5000,11.7386,3697481.7259,False,30
+southeast,10.0000,no battery,PV -5 %,17.5000,0.0000,no battery,1.7500,16.8187,171110.5446,False,32
+southeast,10.0000,no battery,PV +5 %,17.5000,0.0000,no battery,1.7500,18.7938,5652694.5756,False,23
+southeast,10.0000,no battery,wind -5 %,17.5000,0.0000,no battery,1.7500,17.7416,2983371.4739,False,13
+southeast,10.0000,no battery,wind +5 %,15.0000,10.0000,no battery,2.5000,12.2611,5787272.0918,False,29
+southeast,10.0000,no battery,wind -15 %,17.5000,0.0000,no battery,1.7500,17.7416,2983371.4739,False,6
+southeast,10.0000,no battery,price year 1,17.5000,0.0000,no battery,1.7500,18.7197,-951157.9581,False,11
+southeast,10.0000,no battery,price year 2,15.0000,10.0000,no battery,2.5000,11.6184,11130499.7777,False,25
+southeast,10.0000,with battery,base,25.0000,5.0000,1 G x 4 h,3.0000,8.0332,22370412.1156,False,39
+southeast,10.0000,with battery,long-term yield,25.0000,7.5000,1 G x 4 h,3.2500,7.5329,21941909.9130,False,29
+southeast,10.0000,with battery,PV -5 %,25.0000,5.0000,1 G x 4 h,3.0000,7.2389,18330812.3693,False,32
+southeast,10.0000,with battery,PV +5 %,25.0000,5.0000,1 G x 4 h,3.0000,9.0077,26138762.6982,False,42
+southeast,10.0000,with battery,wind -5 %,27.5000,0.0000,1 G x 4 h,2.7500,10.5209,20872613.7096,False,35
+southeast,10.0000,with battery,wind +5 %,25.0000,7.5000,1 G x 4 h,3.2500,8.2688,25350996.5667,False,24
+southeast,10.0000,with battery,wind -15 %,27.5000,0.0000,1 G x 4 h,2.7500,10.5209,20872613.7096,False,18
+southeast,10.0000,with battery,price year 1,27.5000,0.0000,1 G x 4 h,2.7500,11.3502,10847182.9770,False,32
+southeast,10.0000,with battery,price year 2,25.0000,7.5000,1 G x 4 h,3.2500,7.7251,36281440.8659,False,57
+southeast,25.0000,no battery,base,43.7500,0.0000,no battery,1.7500,17.7416,16080484.8999,False,25
+southeast,25.0000,no battery,long-term yield,37.5000,25.0000,no battery,2.5000,11.7386,17865760.5299,False,30
+southeast,25.0000,no battery,PV -5 %,43.7500,0.0000,no battery,1.7500,16.8187,9049832.5766,False,32
+southeast,25.0000,no battery,PV +5 %,43.7500,0.0000,no battery,1.7500,18.7938,22753792.6541,False,23
+southeast,25.0000,no battery,wind -5 %,43.7500,0.0000,no battery,1.7500,17.7416,16080484.8999,False,13
+southeast,25.0000,no battery,wind +5 %,37.5000,25.0000,no battery,2.5000,12.2611,23090236.4447,False,29
+southeast,25.0000,no battery,wind -15 %,43.7500,0.0000,no battery,1.7500,17.7416,16080484.8999,False,6
+southeast,25.0000,no battery,price year 1,43.7500,0.0000,no battery,1.7500,18.7197,6244161.3198,False,11
+southeast,25.0000,no battery,price year 2,37.5000,25.0000,no battery,2.5000,11.6184,36448305.6594,False,25
+southeast,25.0000,with battery,base,62.5000,12.5000,1 G x 4 h,3.0000,8.0332,64548086.5040,False,39
+southeast,25.0000,with battery,long-term yield,62.5000,18.7500,1 G x 4 h,3.2500,7.5329,63476830.9977,False,29
+southeast,25.0000,with battery,PV -5 %,62.5000,12.5000,1 G x 4 h,3.0000,7.2389,54449087.1383,False,32
+southeast,25.0000,with battery,PV +5 %,62.5000,12.5000,1 G x 4 h,3.0000,9.0077,73968962.9607,False,42
+southeast,25.0000,with battery,wind -5 %,68.7500,0.0000,1 G x 4 h,2.7500,10.5209,60803590.4890,False,35
+southeast,25.0000,with battery,wind +5 %,62.5000,18.7500,1 G x 4 h,3.2500,8.2688,71999547.6319,False,24
+southeast,25.0000,with battery,wind -15 %,68.7500,0.0000,1 G x 4 h,2.7500,10.5209,60803590.4890,False,18
+southeast,25.0000,with battery,price year 1,68.7500,0.0000,1 G x 4 h,2.7500,11.3502,35740013.6576,False,32
+southeast,25.0000,with battery,price year 2,62.5000,18.7500,1 G x 4 h,3.2500,7.7251,99325658.3799,False,57
+southeast,50.0000,no battery,base,87.5000,0.0000,no battery,1.7500,17.7416,37909007.2764,False,25
+southeast,50.0000,no battery,long-term yield,75.0000,50.0000,no battery,2.5000,11.7386,41479558.5365,False,30
+southeast,50.0000,no battery,PV -5 %,87.5000,0.0000,no battery,1.7500,16.8187,23847702.6298,False,32
+southeast,50.0000,no battery,PV +5 %,87.5000,0.0000,no battery,1.7500,18.7938,51255622.7850,False,23
+southeast,50.0000,no battery,wind -5 %,87.5000,0.0000,no battery,1.7500,17.7416,37909007.2764,False,13
+southeast,50.0000,no battery,wind +5 %,75.0000,50.0000,no battery,2.5000,12.2611,51928510.3661,False,29
+southeast,50.0000,no battery,wind -15 %,87.5000,0.0000,no battery,1.7500,17.7416,37909007.2764,False,6
+southeast,50.0000,no battery,price year 1,87.5000,0.0000,no battery,1.7500,18.7197,18236360.1163,False,11
+southeast,50.0000,no battery,price year 2,75.0000,50.0000,no battery,2.5000,11.6184,78644648.7955,False,25
+southeast,50.0000,with battery,base,125.0000,25.0000,1 G x 4 h,3.0000,8.0332,134844210.4848,False,39
+southeast,50.0000,with battery,long-term yield,125.0000,37.5000,1 G x 4 h,3.2500,7.5329,132701699.4722,False,29
+southeast,50.0000,with battery,PV -5 %,125.0000,25.0000,1 G x 4 h,3.0000,7.2389,114646211.7533,False,32
+southeast,50.0000,with battery,PV +5 %,125.0000,25.0000,1 G x 4 h,3.0000,9.0077,153685963.3982,False,42
+southeast,50.0000,with battery,wind -5 %,137.5000,0.0000,1 G x 4 h,2.7500,10.5209,127355218.4548,False,35
+southeast,50.0000,with battery,wind +5 %,125.0000,37.5000,1 G x 4 h,3.2500,8.2688,149747132.7405,False,24
+southeast,50.0000,with battery,wind -15 %,137.5000,0.0000,1 G x 4 h,2.7500,10.5209,127355218.4548,False,18
+southeast,50.0000,with battery,price year 1,137.5000,0.0000,1 G x 4 h,2.7500,11.3502,77228064.7919,False,32
+southeast,50.0000,with battery,price year 2,125.0000,37.5000,1 G x 4 h,3.2500,7.7251,204399354.2365,False,57

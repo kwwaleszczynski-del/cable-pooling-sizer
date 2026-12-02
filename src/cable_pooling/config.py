@@ -85,6 +85,13 @@ class Finance:
 
 
 @dataclass(frozen=True)
+class Robustness:
+    near_optimal_pln_per_mw: float = 0.4e6
+    long_term_years: tuple[int, int] = (2020, 2025)
+    yield_scenarios: tuple[tuple[str, float, float], ...] = ()
+
+
+@dataclass(frozen=True)
 class Config:
     weather_start: date
     weather_end: date
@@ -97,6 +104,7 @@ class Config:
     sizing: Sizing = field(default_factory=Sizing)
     costs: Costs = field(default_factory=Costs)
     finance: Finance = field(default_factory=Finance)
+    robustness: Robustness = field(default_factory=Robustness)
 
     def site(self, key: str) -> Site:
         for s in self.sites:
@@ -134,6 +142,7 @@ def load_config(path: str | Path | None = None) -> Config:
         sizing=_build(Sizing, raw.get("sizing")),
         costs=_build(Costs, raw.get("costs")),
         finance=_build(Finance, raw.get("finance")),
+        robustness=_build(Robustness, raw.get("robustness")),
     )
     if not (cfg.weather_start <= cfg.economics_start <= cfg.economics_end <= cfg.weather_end):
         raise ValueError("the economic window must lie inside the weather period")

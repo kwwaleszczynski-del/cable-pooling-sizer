@@ -65,12 +65,26 @@ degradation_cost_pln_per_mwh = 25.0   # per MWh discharged; also charged as vari
 
 [sizing]
 # Capacities as multiples of the grid connection capacity G (the physics is linear in G).
-pv_ratios = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5]   # MWp per MW of connection
+pv_ratios = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5]   # MWp per MW
 wind_ratios = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]          # MW per MW of connection
 # Battery options: [power as a multiple of G, duration in hours]; [0, 0] = no battery.
-bess_options = [[0.0, 0.0], [0.25, 2.0], [0.5, 2.0], [0.5, 4.0], [1.0, 2.0], [1.0, 4.0], [1.0, 6.0], [1.5, 4.0]]
+bess_options = [[0.0, 0.0], [0.25, 2.0], [0.5, 2.0], [0.5, 4.0], [1.0, 2.0], [1.0, 4.0], [1.0, 6.0], [1.5, 4.0],
+                [2.0, 4.0]]
 # Connection sizes offered in the dashboard (MW). Only the fixed grid cost below makes them differ per MW.
 connection_sizes_mw = [10.0, 25.0, 50.0]
+
+[robustness]
+# One two-year window of weather and prices cannot pin down a single best size, so the report also shows:
+# - every design whose NPV is within this margin of the best (per MW of connection; 10 m PLN at 25 MW, 2.7-3.6 % of
+#   the CAPEX of the best plants, 8 % for the small PV-only plant in the south-east), the "near-optimal set";
+# - the best design when each price year is valued on its own, and on re-simulated generation: the window's
+#   profiles rescaled to the mean capacity factors of the full calendar years below ("long-term yield"), and the
+#   yield scenarios listed as [name, PV scale, wind scale] (wind -15 % takes the northern site from a 38.5 % to
+#   about a 33 % capacity factor).
+near_optimal_pln_per_mw = 0.4e6
+long_term_years = [2020, 2025]
+yield_scenarios = [["PV -5 %", 0.95, 1.0], ["PV +5 %", 1.05, 1.0], ["wind -5 %", 1.0, 0.95], ["wind +5 %", 1.0, 1.05],
+                   ["wind -15 %", 1.0, 0.85]]
 
 [costs]
 fx_usd_pln = 3.76   # NBP table A, average of 2025 daily mid rates (api.nbp.pl)

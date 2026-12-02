@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("simulate", "run"):
         pipeline.simulate(cfg, args.data_dir, args.results_dir, workers=args.workers)
     if args.command in ("report", "run"):
-        summary = pipeline.report(cfg, args.data_dir, args.results_dir, args.docs_dir)
+        summary = pipeline.report(cfg, args.data_dir, args.results_dir, args.docs_dir, workers=args.workers)
         for b in summary["best"]:
             log.info("%s: %.1f MWp PV + %.1f MW wind, %s, curtailed %.1f %%, NPV %.1f m PLN, LCOE %.0f PLN/MWh",
                      b["site"], b["pv_mwp"], b["wind_mw"], b["battery"], b["curtailed_pct"], b["npv_pln"] / 1e6,

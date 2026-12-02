@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "python": "3.13.7",
-  "pandas": "3.0.6",
+  "python": "3.13.17",
+  "pandas": "3.1.1",
   "weather_period": [
     "2020-01-01",
     "2026-09-30"
@@ -11,20 +11,20 @@
     "2026-09-30"
   ],
   "hours": 17520,
-  "configurations_per_site": 856,
-  "rce_mean_pln_mwh": 469.905118436073,
+  "configurations_per_site": 1206,
+  "rce_mean_pln_mwh": 469.90511843607305,
   "rce_negative_hours": 716,
   "report_grid_mw": 25.0,
   "best": [
     {
       "site": "central",
-      "pv_mwp": 62.5,
+      "pv_mwp": 56.25,
       "wind_mw": 18.75,
       "battery": "1 G x 4 h",
-      "oversizing": 3.25,
-      "curtailed_pct": 8.555959938486806,
-      "npv_pln": 51979128.515886426,
-      "lcoe_pln_mwh": 465.1465528704677
+      "oversizing": 3.0,
+      "curtailed_pct": 7.278072799695066,
+      "npv_pln": 52040685.01696995,
+      "lcoe_pln_mwh": 471.6065569159243
     },
     {
       "site": "north",
@@ -47,5 +47,73 @@
       "lcoe_pln_mwh": 460.2272824496311
     }
   ],
-  "report_seconds": 18.1
+  "data_scenarios": [
+    "base",
+    "long-term yield",
+    "PV -5 %",
+    "PV +5 %",
+    "wind -5 %",
+    "wind +5 %",
+    "wind -15 %",
+    "price year 1",
+    "price year 2"
+  ],
+  "near_optimal_tolerance_pln": 10000000.0,
+  "near_optimal": [
+    {
+      "site": "central",
+      "battery_class": "no battery",
+      "n_designs": 42,
+      "oversizing_min": 1.25,
+      "oversizing_max": 3.0,
+      "curtailed_pct_min": 6.737529067735992,
+      "curtailed_pct_max": 24.180494565252374
+    },
+    {
+      "site": "central",
+      "battery_class": "with battery",
+      "n_designs": 33,
+      "oversizing_min": 2.0,
+      "oversizing_max": 3.75,
+      "curtailed_pct_min": 3.8857321380426137,
+      "curtailed_pct_max": 14.763894003684015
+    },
+    {
+      "site": "north",
+      "battery_class": "no battery",
+      "n_designs": 12,
+      "oversizing_min": 1.25,
+      "oversizing_max": 2.75,
+      "curtailed_pct_min": 7.7030929450376835,
+      "curtailed_pct_max": 18.388781185391665
+    },
+    {
+      "site": "north",
+      "battery_class": "with battery",
+      "n_designs": 30,
+      "oversizing_min": 1.5,
+      "oversizing_max": 3.25,
+      "curtailed_pct_min": 5.252692521661945,
+      "curtailed_pct_max": 14.407545262991022
+    },
+    {
+      "site": "southeast",
+      "battery_class": "no battery",
+      "n_designs": 25,
+      "oversizing_min": 1.25,
+      "oversizing_max": 2.75,
+      "curtailed_pct_min": 9.368665741567929,
+      "curtailed_pct_max": 28.021960808177305
+    },
+    {
+      "site": "southeast",
+      "battery_class": "with battery",
+      "n_designs": 39,
+      "oversizing_min": 2.25,
+      "oversizing_max": 3.75,
+      "curtailed_pct_min": 4.325745186950791,
+      "curtailed_pct_max": 16.368437573982842
+    }
+  ],
+  "report_seconds": 51.6
 }
